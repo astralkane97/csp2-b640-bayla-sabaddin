@@ -24,14 +24,14 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-app.use(session({
-    secret: process.env.clientSecret,
-    resave: false,
-    saveUninitialized: false
-}));
+// app.use(session({
+//     secret: process.env.clientSecret,
+//     resave: false,
+//     saveUninitialized: false
+// }));
 
-app.use(passport.initialize());
-app.use(passport.session());
+// app.use(passport.initialize());
+// app.use(passport.session());
 
 mongoose.connect(process.env.MONGODB_STRING);
 mongoose.connection.once('open', () => console.log('Now connected to MongoDB Atlas'));
