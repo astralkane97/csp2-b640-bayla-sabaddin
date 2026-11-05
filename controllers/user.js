@@ -1,7 +1,7 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const auth = require('../auth.js');
-// const { errorHandler } = require('../auth');
+const { errorHandler } = require('../auth');
 
 // Register User
 module.exports.registerUser = (req, res) => {
