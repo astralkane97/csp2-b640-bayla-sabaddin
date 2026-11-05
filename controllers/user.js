@@ -5,6 +5,21 @@ const auth = require('../auth.js');
 
 // Register User
 module.exports.registerUser = (req, res) => {
+    // 1. Validate email format
+    if (!req.body.email || !req.body.email.includes('@')) {
+        return res.status(400).send({ message: 'Invalid email format' });
+    }
+
+    // 2. Validate password length (must be at least 8 characters)
+    if (!req.body.password || req.body.password.length < 8) {
+        return res.status(400).send({ message: 'Password must be at least 8 characters long' });
+    }
+
+    // 3. Validate mobile number (must be exactly 11 digits)
+    if (!req.body.mobileNo || req.body.mobileNo.length !== 11) {
+        return res.status(400).send({ message: 'Invalid mobile number' });
+    }
+
     return User.findOne({ email: req.body.email })
     .then(existingUser => {
         if (existingUser) {
@@ -30,11 +45,16 @@ module.exports.registerUser = (req, res) => {
             });
         });
     })
-    .catch(error => errorHandler(error, req, res));
+    .catch(error => auth.errorHandler(error, req, res));
 };
 
 // Login user
 module.exports.loginUser = (req, res) => {
+    // 1. Validate email format on login attempt
+    if (!req.body.email || !req.body.email.includes('@')) {
+        return res.status(400).send({ message: 'Invalid email format' });
+    }
+
     return User.findOne({ email: req.body.email })
     .then(user => {
         if (!user) {
@@ -51,81 +71,5 @@ module.exports.loginUser = (req, res) => {
             return res.status(401).send({ message: 'Email and password do not match' });
         }
     })
-    .catch(error => errorHandler(error, req, res));
-};
-
-module.exports.checkEmailExists = (req, res) => {
-    return User.findOne({ email: req.body.email })
-    .then(user => {
-        if (user) {
-            return res.status(200).send({ exists: true, message: 'Email already exists' });
-        } else {
-            return res.status(200).send({ exists: false, message: 'Email is available' });
-        }
-    })
-    .catch(error => errorHandler(error, req, res));
-};
-
-// Get Profile
-module.exports.getProfile = (req, res) => {
-    return User.findById(req.user.id)
-    .then(user => {
-        if (!user) {
-            return res.status(404).send({ message: 'User not found' });
-        } else {
-            user.password = "";
-            return res.status(200).send(user);
-        }
-    })
-    .catch(error => errorHandler(error, req, res));
-};
-
-// Set as admin
-module.exports.setAsAdmin = (req, res) => {
-    // Aligned with the required '/users/:id/set-as-admin' route parameter pattern
-    return User.findByIdAndUpdate(
-        req.params.id,
-        { isAdmin: true },
-        { new: true }
-    )
-    .then(user => {
-        if (!user) {
-            return res.status(404).send({ message: 'User not found' });
-        }
-
-        user.password = "";
-
-        return res.status(200).send({
-            success: true,
-            message: 'User set as admin successfully',
-            user: user
-        });
-    })
-    .catch(error => errorHandler(error, req, res));
-};
-
-// Update password
-module.exports.updatePassword = (req, res) => {
-    // Aligned with the required 'newPassword' payload requirement
-    if (!req.body.newPassword || req.body.newPassword.length < 8) {
-        return res.status(400).send({ message: 'Password must be at least 8 characters long' });
-    }
-
-    const hashedNewPassword = bcrypt.hashSync(req.body.newPassword, 10);
-
-    return User.findByIdAndUpdate(
-        req.user.id,
-        { password: hashedNewPassword },
-        { new: true }
-    )
-    .then(user => {
-        if (!user) {
-            return res.status(404).send({ message: 'User not found' });
-        }
-        return res.status(200).send({
-            success: true,
-            message: 'Password updated successfully'
-        });
-    })
-    .catch(error => errorHandler(error, req, res));
+    .catch(error => auth.errorHandler(error, req, res));
 };
