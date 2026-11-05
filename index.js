@@ -3,13 +3,13 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 
 const userRoutes = require("./routes/user");
-const productRoutes = require("./routes/product");
-const cartRoutes = require("./routes/cart");
-const orderRoutes = require("./routes/order");
+// const productRoutes = require("./routes/product");
+// const cartRoutes = require("./routes/cart");
+// const orderRoutes = require("./routes/order");
 
-const passport = require("passport");
-const session = require("express-session");
-require("./passport");
+// const passport = require("passport");
+// const session = require("express-session");
+// require("./passport");
 
 require('dotenv').config();
 
