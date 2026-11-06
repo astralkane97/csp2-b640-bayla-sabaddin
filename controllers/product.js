@@ -4,7 +4,7 @@ const { errorHandler } = require('../auth');
 module.exports.addProduct = (req, res) => {
 
     
-    let newCourse = new Product({
+    let newProduct = new Product({
         name : req.body.name,
         description : req.body.description,
         price : req.body.price
@@ -13,7 +13,7 @@ module.exports.addProduct = (req, res) => {
     Product.findOne({name: req.body.name})
     .then(existingProduct => {
 
-        if(existingCourse) {
+        if(existingProduct) {
             return res.status(409).send({ message: "Product already exists"});
         } else {
 
@@ -75,8 +75,10 @@ module.exports.getAllActive = (req, res) => {
 
         }
     })
-    
+  
     .catch(error => errorHandler(error, req, res));
+
+};
 
 const auth = require("../auth");
 

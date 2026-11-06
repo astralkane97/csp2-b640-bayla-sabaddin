@@ -81,7 +81,7 @@ module.exports.errorHandler = (err, req, res, next) => {
 
 	const errorMessage = err.message || 'Internal Server Error';
 
-	res.json({
+	res.status(statusCode).json({
 		error: {
 			message: errorMessage,
 			errorCode: err.code || 'SERVER_ERROR',
