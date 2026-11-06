@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 
 const userRoutes = require("./routes/user");
-const productRoutes = require("./routes/product")
+const productRoutes = require("./routes/product");
 
 require('dotenv').config();
 
