@@ -12,8 +12,13 @@ module.exports.addToCart = (req, res) => {
 	const userId = req.user.id;
 	const { productId, quantity } = req.body;
 
-	if(!productId || !quantity) {
-		return res.status(400).send({ message: "Product ID and quantity are required"});
+	if (!productId || quantity === undefined) {
+    return res.status(400).send({ message: 'Product ID and quantity are required' });
+	}
+
+const qty = Number(quantity);
+if (!Number.isInteger(qty) || qty < 1) {
+    return res.status(400).send({ message: 'Quantity must be a positive integer' });
 	}
 
 	return Product.findById(productId)
@@ -46,7 +51,7 @@ module.exports.addToCart = (req, res) => {
 				cart.cartItems[itemIndex].quantity += Number(quantity);
 				cart.cartItems[itemIndex].subtotal = cart.cartItems[itemIndex].quantity * product.price
 			} else {
-				cart.cartItems.psush({ productId, quantity, subtotal });
+				cart.cartItems.push({ productId, quantity, subtotal });
 			}
 
 			cart.totalPrice = cart.cartItems.reduce((sum, item) => sum + item.subtotal, 0);
@@ -87,4 +92,72 @@ module.exports.getCart = (req, res) => {
 		message: 'Error while finding the cart',
 		error: error.message
 	}));
+};
+
+//[SECTION] Update Cart Quantity
+module.exports.updateCartQuantity = (req, res) => {
+    if (req.user.isAdmin) {
+        return res.status(403).send({ message: 'Action Forbidden. Admins cannot modify a shopping cart' });
+    }
+
+    const userId = req.user.id;
+    const { productId, quantity } = req.body;
+
+    // Validate input
+    if (!productId || quantity === undefined) {
+        return res.status(400).send({ message: 'Product ID and quantity are required' });
+    }
+
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty < 1) {
+        return res.status(400).send({ message: 'Quantity must be a positive integer' });
+    }
+
+    // Find the user's cart
+    return Cart.findOne({ userId: userId })
+    .then(cart => {
+        if (!cart) {
+            return res.status(404).send({ message: 'No cart found for this user' });
+        }
+
+        // Check if product exists in cartItems
+        const itemIndex = cart.cartItems.findIndex(
+            item => item.productId.toString() === productId
+        );
+
+        if (itemIndex === -1) {
+            return res.status(404).send({ message: 'Item not found in cart' });
+        }
+
+        // Fetch the product to use the current price for the subtotal
+        return Product.findById(productId)
+        .then(product => {
+            if (!product) {
+                return res.status(404).send({ message: 'Product not found' });
+            }
+
+            cart.cartItems[itemIndex].quantity = qty;
+            cart.cartItems[itemIndex].subtotal = product.price * qty;
+
+            cart.totalPrice = cart.cartItems.reduce((sum, item) => sum + item.subtotal, 0);
+
+            return cart.save()
+            .then(updatedCart => res.status(200).send({
+                message: 'Cart item quantity updated successfully',
+                cart: updatedCart
+            }))
+            .catch(error => res.status(500).send({
+                message: 'Failed to update the cart',
+                error: error.message
+            }));
+        })
+        .catch(error => res.status(500).send({
+            message: 'Error finding product details',
+            error: error.message
+        }));
+    })
+    .catch(error => res.status(500).send({
+        message: 'Error while finding the cart',
+        error: error.message
+    }));
 };
