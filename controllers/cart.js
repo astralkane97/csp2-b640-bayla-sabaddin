@@ -161,3 +161,99 @@ module.exports.updateCartQuantity = (req, res) => {
         error: error.message
     }));
 };
+
+// [SECTION] Remove from Cart
+
+module.exports.removeFromCart = (req, res) => {
+	if(req.user.isAdmin === true) {
+		return res.status(403).send({ message: 'Action Forbidden. Admins cannot modify a shopping cart'})''
+	}
+
+	const userId = req.user.id;
+	const { productId } = req.params;
+
+	return Cart.findOne({ userId: userId })
+	.then(cart => {
+		if(!cart) {
+			return res.status(404).send({ message: 'No cart found'});
+		}
+
+		const itemIndex = cart.cartItems.findIndex(
+			item => item.productId.toString() === productId
+		);
+
+		if(itemIndex > -1) {
+			cart.cartItems.splice(itemIndex, 1);
+
+			cart.totalPrice = cart.cartItems.reduce((sum, item) => sum + item.subtotal, 0);
+
+			return cart.save()
+			.then(updatedCart => {
+				return res.status.(200).send({ 
+					message: 'Item successfully removed', 
+					cart: updatedCart
+				});
+			})
+			.catch(error => {
+				return res.status(500).send({
+					message: 'Failed to update cart',
+					error: error.message
+				});
+			});
+		} else {
+			return res.status(404).send({ message: 'Item not found in cart'});
+		}
+	})
+	.catch(error => {
+		return res.status(500).send({
+			message: 'Error while finding the cart',
+			error: error.message
+		});
+	});
+};
+
+
+
+// [SECTION] Clear Cart
+
+module.exports.clearCart = (req, res) => {
+	if(req.user.isAdmin === true) {
+		return res.status(403).send({ message: "Action Forbidden. Admins cannot modify a shopping cart" });
+	}
+
+	const userId = req.user.id
+
+	return Cart.findOne({ userId: userId })
+	.then(cart => {
+		if(!cart){
+			return res.status(404).send({ message: "No cart found for this user" });
+		}
+
+		if(cart.cartItems.length > 0) {
+			cart.cartItems = [];
+			cart.totalPrice = 0;
+
+			return cart.save()
+			.then(updatedCart => {
+				return res.status(200).send({
+					message: 'Cart cleared successfully',
+					cart: updatedCart
+				});
+			})
+			.catch(error => {
+				return res.status(500).send({
+					message: 'Failed to update the cart',
+					error: error.message
+				});
+			});
+		} else {
+			return res.status(400).send({ message: "Cart is already empty"});
+		}
+	})
+	.catch(error => {
+		return res.status(500).send({
+			message: 'Error while finding the cart',
+			error: error.message
+		});
+	});
+};
