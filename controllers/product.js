@@ -153,3 +153,49 @@ module.exports.activateProduct = (req, res) => {
     })
     .catch(error => auth.errorHandler(error, req, res));
 };
+
+module.exports.searchProductsByName = (req, res) => {
+    const searchName = req.query.name;
+    
+    if (!searchName) {
+        return res.status(400).send({ message: 'Please provide a name to search' });
+    }
+
+    return Product.find({ 
+        name: { $regex: searchName, $options: 'i' }, 
+        isActive: true 
+    })
+    .then(products => {
+        if (products.length === 0) {
+            return res.status(404).send({ message: 'No products found matching that name' });
+        }
+        return res.status(200).send(products);
+    })
+    .catch(error => auth.errorHandler(error, req, res));
+};
+
+// Search Products by Price Range
+
+module.exports.searchProductsByPrice = (req, res) => {
+    const minPrice = Number(req.query.minPrice);
+    const maxPrice = Number(req.query.maxPrice);
+
+    if (!minPrice && !maxPrice) {
+        return res.status(400).send({ message: 'Please provide minPrice or maxPrice' });
+    }
+
+    let priceFilter = {};
+    if (minPrice) priceFilter.$gte = minPrice; 
+    if (maxPrice) priceFilter.$lte = maxPrice; 
+    return Product.find({ 
+        price: priceFilter,
+        isActive: true 
+    })
+    .then(products => {
+        if (products.length === 0) {
+            return res.status(404).send({ message: 'No products found in this price range' });
+        }
+        return res.status(200).send(products);
+    })
+    .catch(error => auth.errorHandler(error, req, res));
+};
