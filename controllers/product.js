@@ -155,10 +155,10 @@ module.exports.activateProduct = (req, res) => {
 };
 
 module.exports.searchProductsByName = (req, res) => {
-    const searchName = req.query.name;
+    const searchName = req.body.name; // Using body
     
     if (!searchName) {
-        return res.status(400).send({ message: 'Please provide a name to search' });
+        return res.status(400).send({ message: 'Please provide a name to search in the request body' });
     }
 
     return Product.find({ 
@@ -166,6 +166,7 @@ module.exports.searchProductsByName = (req, res) => {
         isActive: true 
     })
     .then(products => {
+        // Workflow says: "send the found product to the client"
         if (products.length === 0) {
             return res.status(404).send({ message: 'No products found matching that name' });
         }
@@ -174,19 +175,18 @@ module.exports.searchProductsByName = (req, res) => {
     .catch(error => auth.errorHandler(error, req, res));
 };
 
-// Search Products by Price Range
-
 module.exports.searchProductsByPrice = (req, res) => {
-    const minPrice = Number(req.query.minPrice);
-    const maxPrice = Number(req.query.maxPrice);
+    const minPrice = Number(req.body.minPrice); // Using body
+    const maxPrice = Number(req.body.maxPrice); // Using body
 
-    if (!minPrice && !maxPrice) {
-        return res.status(400).send({ message: 'Please provide minPrice or maxPrice' });
+    if (minPrice === undefined && maxPrice === undefined) {
+        return res.status(400).send({ message: 'Please provide minPrice or maxPrice in the request body' });
     }
 
     let priceFilter = {};
-    if (minPrice) priceFilter.$gte = minPrice; 
-    if (maxPrice) priceFilter.$lte = maxPrice; 
+    if (minPrice !== undefined) priceFilter.$gte = minPrice; 
+    if (maxPrice !== undefined) priceFilter.$lte = maxPrice; 
+    
     return Product.find({ 
         price: priceFilter,
         isActive: true 

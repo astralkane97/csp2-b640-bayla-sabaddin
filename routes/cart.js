@@ -9,8 +9,8 @@ router.get('/get-cart', verify, cartController.getCart);
 
 router.patch('/update-cart-quantity', verify, cartController.updateCartQuantity);
 
-router.patch("/cart/:productId/remove-from-cart", verify, cartController.removeFromCart);
+router.patch("/:productId/remove-from-cart", verify, cartController.removeFromCart);
 
-router.put("/cart/clear-cart", verify, cartController.cleanCart);
+router.put("/clear-cart", verify, cartController.clearCart);
 
 module.exports = router;

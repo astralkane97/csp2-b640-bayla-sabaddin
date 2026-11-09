@@ -166,9 +166,8 @@ module.exports.updateCartQuantity = (req, res) => {
 
 module.exports.removeFromCart = (req, res) => {
 	if(req.user.isAdmin === true) {
-		return res.status(403).send({ message: 'Action Forbidden. Admins cannot modify a shopping cart'})''
-	}
-
+    return res.status(403).send({ message: 'Action Forbidden. Admins cannot modify a shopping cart' }); // Fixed
+}
 	const userId = req.user.id;
 	const { productId } = req.params;
 
@@ -189,7 +188,7 @@ module.exports.removeFromCart = (req, res) => {
 
 			return cart.save()
 			.then(updatedCart => {
-				return res.status.(200).send({ 
+				return res.status(200).send({  
 					message: 'Item successfully removed', 
 					cart: updatedCart
 				});
