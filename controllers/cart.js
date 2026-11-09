@@ -26,14 +26,14 @@ if (!Number.isInteger(qty) || qty < 1) {
 		if(!product || !product.isActive) {
 			return res.status(404).send({ message: "Product not found or inactive"});
 		}
-		const subtotal = product.price * quantity;
+		const subtotal = product.price * qty;
 
 		return Cart.findOne({ userId: userId})
 		.then(cart => {
 			if(!cart) {
 				let newCart = new Cart({
 					userId: userId,
-					cartItems: [{ productId, quantity, subtotal }],
+					cartItems: [{ productId, quantity: qty, subtotal }],
 					totalPrice: subtotal
 				});
 
@@ -48,10 +48,10 @@ if (!Number.isInteger(qty) || qty < 1) {
 			const itemIndex = cart.cartItems.findIndex(item => item.productId.toString() === productId);
 
 			if (itemIndex > -1) {
-				cart.cartItems[itemIndex].quantity += Number(quantity);
+				cart.cartItems[itemIndex].quantity += qty;
 				cart.cartItems[itemIndex].subtotal = cart.cartItems[itemIndex].quantity * product.price
 			} else {
-				cart.cartItems.push({ productId, quantity, subtotal });
+				cart.cartItems.push({ productId, quantity: qty, subtotal });
 			}
 
 			cart.totalPrice = cart.cartItems.reduce((sum, item) => sum + item.subtotal, 0);

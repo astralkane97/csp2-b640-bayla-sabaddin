@@ -98,19 +98,23 @@ module.exports.getProfile = (req, res) => {
 
 // Update Password
 module.exports.updatePassword = (req, res) => {
+    if (!req.body.password || req.body.password.length < 8) {
+        return res.status(400).send({ message: 'Password must be at least 8 characters long' });
+    }
+
     return User.findById(req.user.id)
     .then(user => {
         if (!user) {
             return res.status(404).send({ message: 'User not found' });
         }
-        
+
         user.password = bcrypt.hashSync(req.body.password, 10);
+
         return user.save()
         .then(() => res.status(200).send({ message: 'Password updated successfully' }));
     })
     .catch(error => auth.errorHandler(error, req, res));
 };
-
 // Set User as Admin
 module.exports.setAsAdmin = (req, res) => {
     return User.findByIdAndUpdate(req.params.id, { isAdmin: true }, { new: true })
@@ -118,7 +122,12 @@ module.exports.setAsAdmin = (req, res) => {
         if (!updatedUser) {
             return res.status(404).send({ message: 'User not found' });
         }
-        return res.status(200).send({ message: 'User updated to admin successfully' });
+        updatedUser.password = undefined;
+        return res.status(200).send({
+            success: true,
+            message: 'User updated to admin successfully',
+            user: updatedUser
+        });
     })
     .catch(error => auth.errorHandler(error, req, res));
 };

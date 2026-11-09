@@ -1,5 +1,5 @@
 const Product = require("../models/Product");
-const { errorHandler } = require('../auth');
+const auth = require("../auth");
 
 module.exports.addProduct = (req, res) => {
 
@@ -79,8 +79,6 @@ module.exports.getAllActive = (req, res) => {
     .catch(error => errorHandler(error, req, res));
 
 };
-
-const auth = require("../auth");
 
 module.exports.getProduct = (req, res) => {
     return Product.findById(req.params.productId)
