@@ -1,1 +1,1 @@
-order.js
+router.get("/orders/my-orders", verify, orderController.getMyOrders);
