@@ -4,10 +4,10 @@ const { verify, verifyAdmin } = require('../auth');
 
 const router = express.Router();
 
-// Checkout (Non-admin user)
 router.post('/checkout', verify, orderController.checkout);
 
-// Retrieve all orders (Admin only)
 router.get('/all-orders', verify, verifyAdmin, orderController.getAllOrders);
+
+router.get('/my-orders', verify, orderController.getMyOrders);
 
 module.exports = router;

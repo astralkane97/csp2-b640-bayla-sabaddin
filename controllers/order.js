@@ -25,7 +25,6 @@ module.exports.checkout = (req, res) => {
 
             return newOrder.save()
             .then(savedOrder => {
-                // Clear the cart after successful checkout
                 return Cart.findByIdAndDelete(cart._id)
                 .then(() => {
                     return res.status(201).send({
@@ -53,4 +52,24 @@ module.exports.getAllOrders = (req, res) => {
         }
     })
     .catch(error => auth.errorHandler(error, req, res));
+};
+
+// [SECTION] Retrieve All User's Orders (Teammate's Part)
+module.exports.getMyOrders = (req, res) => {
+    if (req.user.isAdmin === true) {
+        return res.status(403).send({ message: "Action Forbidden, Admins cannot view personal order history" });
+    }
+
+    const userId = req.user.id;
+
+    return Order.find({ userId: userId })
+    .then(orders => {
+        return res.status(200).send({ orders: orders });
+    })
+    .catch(error => {
+        return res.status(500).send({
+            message: 'Error while retrieving orders',
+            error: error.message
+        });
+    });
 };
