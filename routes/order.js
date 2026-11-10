@@ -1,4 +1,3 @@
-router.get("/orders/my-orders", verify, orderController.getMyOrders);
 const express = require('express');
 const orderController = require('../controllers/order');
 const { verify, verifyAdmin } = require('../auth');
