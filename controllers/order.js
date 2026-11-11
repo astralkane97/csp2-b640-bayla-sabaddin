@@ -66,10 +66,6 @@ module.exports.getMyOrders = (req, res) => {
     .then(orders => {
         return res.status(200).send({ orders: orders });
     })
-    .catch(error => {
-        return res.status(500).send({
-            message: 'Error while retrieving orders',
-            error: error.message
-        });
-    });
-};
+     .catch(error => auth.errorHandler(error, req, res));
+
+}; 

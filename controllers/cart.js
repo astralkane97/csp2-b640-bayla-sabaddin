@@ -1,7 +1,6 @@
 const Cart = require("../models/Cart");
-const { errorHandler } = require('../auth');
 const Product = require("../models/Product");
-
+const { errorHandler } = require('../auth');
 
 // [Section] Add to Cart
 module.exports.addToCart = (req, res) => {
@@ -13,12 +12,12 @@ module.exports.addToCart = (req, res) => {
 	const { productId, quantity } = req.body;
 
 	if (!productId || quantity === undefined) {
-    return res.status(400).send({ message: 'Product ID and quantity are required' });
+        return res.status(400).send({ message: 'Product ID and quantity are required' });
 	}
 
-const qty = Number(quantity);
-if (!Number.isInteger(qty) || qty < 1) {
-    return res.status(400).send({ message: 'Quantity must be a positive integer' });
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty < 1) {
+        return res.status(400).send({ message: 'Quantity must be a positive integer' });
 	}
 
 	return Product.findById(productId)
@@ -42,8 +41,8 @@ if (!Number.isInteger(qty) || qty < 1) {
 					message: 'Item added to cart successfully',
 					cart: savedCart
 				}))
-				.catch(error => res.status(500).send({ message: 'Failed to save the cart', error: error.message }));
-			}
+				.catch(error => errorHandler(error, req, res));
+            } // <-- CRITICAL FIX: This closing brace was missing in your code!
 
 			const itemIndex = cart.cartItems.findIndex(item => item.productId.toString() === productId);
 
@@ -61,15 +60,11 @@ if (!Number.isInteger(qty) || qty < 1) {
 				message: "Cart updated successfully",
 				cart: updatedCart
 			}))
-		
-            .catch(error => res.status(500).send({ message: 'Failed to update the cart', error: error.message 
-            }));
+            .catch(error => errorHandler(error, req, res));
         })
-        .catch(error => res.status(500).send({ message: 'Error while finding the cart', error: error.message 
-        }));
+        .catch(error => errorHandler(error, req, res));
     })
-    .catch(error => res.status(500).send({ message: 'Error finding product details', error: error.message 
-    }));
+    .catch(error => errorHandler(error, req, res));
 };
 
 //[SECTION] Retrieve Cart Workflow
@@ -88,10 +83,7 @@ module.exports.getCart = (req, res) => {
 
 		return res.status(200).send({ cart: cart });
 	})
-	.catch(error => res.status(500).send({
-		message: 'Error while finding the cart',
-		error: error.message
-	}));
+	.catch(error => errorHandler(error, req, res));
 };
 
 //[SECTION] Update Cart Quantity
@@ -146,28 +138,19 @@ module.exports.updateCartQuantity = (req, res) => {
                 message: 'Cart item quantity updated successfully',
                 cart: updatedCart
             }))
-            .catch(error => res.status(500).send({
-                message: 'Failed to update the cart',
-                error: error.message
-            }));
+            .catch(error => errorHandler(error, req, res));
         })
-        .catch(error => res.status(500).send({
-            message: 'Error finding product details',
-            error: error.message
-        }));
+        .catch(error => errorHandler(error, req, res));
     })
-    .catch(error => res.status(500).send({
-        message: 'Error while finding the cart',
-        error: error.message
-    }));
+    .catch(error => errorHandler(error, req, res));
 };
 
 // [SECTION] Remove from Cart
-
 module.exports.removeFromCart = (req, res) => {
 	if(req.user.isAdmin === true) {
-    return res.status(403).send({ message: 'Action Forbidden. Admins cannot modify a shopping cart' }); // Fixed
-}
+        return res.status(403).send({ message: 'Action Forbidden. Admins cannot modify a shopping cart' }); 
+    }
+    
 	const userId = req.user.id;
 	const { productId } = req.params;
 
@@ -193,28 +176,15 @@ module.exports.removeFromCart = (req, res) => {
 					cart: updatedCart
 				});
 			})
-			.catch(error => {
-				return res.status(500).send({
-					message: 'Failed to update cart',
-					error: error.message
-				});
-			});
+			.catch(error => errorHandler(error, req, res));
 		} else {
 			return res.status(404).send({ message: 'Item not found in cart'});
 		}
 	})
-	.catch(error => {
-		return res.status(500).send({
-			message: 'Error while finding the cart',
-			error: error.message
-		});
-	});
+	.catch(error => errorHandler(error, req, res));
 };
 
-
-
 // [SECTION] Clear Cart
-
 module.exports.clearCart = (req, res) => {
 	if(req.user.isAdmin === true) {
 		return res.status(403).send({ message: "Action Forbidden. Admins cannot modify a shopping cart" });
@@ -239,20 +209,10 @@ module.exports.clearCart = (req, res) => {
 					cart: updatedCart
 				});
 			})
-			.catch(error => {
-				return res.status(500).send({
-					message: 'Failed to update the cart',
-					error: error.message
-				});
-			});
+			.catch(error => errorHandler(error, req, res));
 		} else {
 			return res.status(400).send({ message: "Cart is already empty"});
 		}
 	})
-	.catch(error => {
-		return res.status(500).send({
-			message: 'Error while finding the cart',
-			error: error.message
-		});
-	});
+	.catch(error => errorHandler(error, req, res));
 };

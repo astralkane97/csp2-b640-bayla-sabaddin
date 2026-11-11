@@ -2,8 +2,11 @@ const Product = require("../models/Product");
 const auth = require("../auth");
 
 module.exports.addProduct = (req, res) => {
+    // Validation: Ensure price is provided and is not negative
+    if (!req.body.price || req.body.price < 0) {
+        return res.status(400).send({ message: 'Price must be a positive number' });
+    }
 
-    
     let newProduct = new Product({
         name : req.body.name,
         description : req.body.description,
@@ -26,17 +29,16 @@ module.exports.addProduct = (req, res) => {
                 })
             })
             .catch(error => {
-                errorHandler(error, req, res)
+                auth.errorHandler(error, req, res); // FIXED
             })
         }
     })
     .catch(error => {
-                errorHandler(error, req, res)
-            });
+        auth.errorHandler(error, req, res); // FIXED
+    });
 }; 
 
 //[SECTION] Retrieve all Products
-
 module.exports.getAllProducts = (req, res) => {
 
     return Product.find({})
@@ -52,13 +54,11 @@ module.exports.getAllProducts = (req, res) => {
         }
 
     })
-    .catch(error => errorHandler(error, req, res));
+    .catch(error => auth.errorHandler(error, req, res)); // FIXED
 
 };
 
-
 //[SECTION] Retrieve all active Products
-
 module.exports.getAllActive = (req, res) => {
 
     Product.find({ isActive: true })
@@ -76,7 +76,7 @@ module.exports.getAllActive = (req, res) => {
         }
     })
   
-    .catch(error => errorHandler(error, req, res));
+    .catch(error => auth.errorHandler(error, req, res)); // FIXED
 
 };
 
@@ -92,6 +92,11 @@ module.exports.getProduct = (req, res) => {
 };
 
 module.exports.updateProduct = (req, res) => {
+    // Validation: Ensure price is provided and is not negative
+    if (req.body.price !== undefined && req.body.price < 0) {
+        return res.status(400).send({ message: 'Price must be a positive number' });
+    }
+
     const updatedProduct = {
         name: req.body.name,
         description: req.body.description,
@@ -155,7 +160,7 @@ module.exports.activateProduct = (req, res) => {
 };
 
 module.exports.searchProductsByName = (req, res) => {
-    const searchName = req.body.name; // Using body
+    const searchName = req.body.name; 
     
     if (!searchName) {
         return res.status(400).send({ message: 'Please provide a name to search in the request body' });
@@ -166,7 +171,6 @@ module.exports.searchProductsByName = (req, res) => {
         isActive: true 
     })
     .then(products => {
-        // Workflow says: "send the found product to the client"
         if (products.length === 0) {
             return res.status(404).send({ message: 'No products found matching that name' });
         }
@@ -176,8 +180,8 @@ module.exports.searchProductsByName = (req, res) => {
 };
 
 module.exports.searchProductsByPrice = (req, res) => {
-    const minPrice = Number(req.body.minPrice); // Using body
-    const maxPrice = Number(req.body.maxPrice); // Using body
+    const minPrice = Number(req.body.minPrice); 
+    const maxPrice = Number(req.body.maxPrice); 
 
     if (minPrice === undefined && maxPrice === undefined) {
         return res.status(400).send({ message: 'Please provide minPrice or maxPrice in the request body' });

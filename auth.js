@@ -24,8 +24,8 @@ module.exports.verify = (req, res, next) => {
 
 	
 	if(typeof token === "undefined") {
-		return res.send({ auth: "Failed. No Token"})
-	} else {
+    return res.status(401).send({ auth: "Failed. No Token"})
+} else {
 		console.log(token);
 		token = token.slice(7, token.length);
 		console.log(token);	
@@ -74,20 +74,29 @@ module.exports.verifyAdmin = (req, res, next) => {
 
 //[SECTION] error Handler
 module.exports.errorHandler = (err, req, res, next) => {
+    console.error(err);
 
-	console.error(err);
+    // Add this check for bad MongoDB IDs
+    if (err.name === 'CastError') {
+        return res.status(400).json({
+            error: {
+                message: 'Invalid ID format provided.',
+                errorCode: 'BAD_REQUEST',
+                details: err.message
+            }
+        });
+    }
 
-	const statusCode = err.status || 500;
+    const statusCode = err.status || 500;
+    const errorMessage = err.message || 'Internal Server Error';
 
-	const errorMessage = err.message || 'Internal Server Error';
-
-	res.status(statusCode).json({
-		error: {
-			message: errorMessage,
-			errorCode: err.code || 'SERVER_ERROR',
-			details: err.details || null
-		}
-	});
+    res.status(statusCode).json({
+        error: {
+            message: errorMessage,
+            errorCode: err.code || 'SERVER_ERROR',
+            details: err.details || null
+        }
+    });
 };
 
 
