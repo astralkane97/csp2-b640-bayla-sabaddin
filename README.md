@@ -11,13 +11,12 @@ Team Members:
 User credentials:
 
 	Admin User:
-  		"email": "admin@streetwear.com",
- 		"password": "admin1234",
+  		"email": "admin@mail.com",
+ 		"password": "admin123",
 
- 	Dummy Customer:
- 		"email":
- 		"password":
-
+ 	Dummy Customer ,
+ 		"email": "customer@mail.com",
+ 		"password":"customer123",
 
 FEATURES:
 
