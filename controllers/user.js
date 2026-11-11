@@ -46,33 +46,24 @@ module.exports.registerUser = (req, res) => {
 };
 
 // Login user
-module.exports.loginUser = (req, res) => {
-    if (!req.body.email || !req.body.email.includes('@')) {
-        return res.status(400).send({ message: 'Invalid email format' });
+module.exports.updatePassword = (req, res) => {
+    const newPassword = req.body.newPassword  req.body.password;
+
+    if (!newPassword  newPassword.length < 8) {
+        return res.status(400).send({ message: 'Password must be at least 8 characters long' });
     }
 
-    if (!req.body.password) {
-        return res.status(400).send({ message: 'Password is required' });
-    }
-
-    return User.findOne({ email: req.body.email })
+    return User.findById(req.user.id)
     .then(user => {
-        if (!user) {
-            return res.status(404).send({ message: 'No email found' });
-        }
+        if (!user) return res.status(404).send({ message: 'User not found' });
 
-        const isPasswordCorrect = bcrypt.compareSync(req.body.password, user.password);
-
-        if (isPasswordCorrect) {
-            return res.status(200).send({
-                access: auth.createAccessToken(user)
-            });
-        } else {
-            return res.status(401).send({ message: 'Email and password do not match' });
-        }
+        user.password = bcrypt.hashSync(newPassword, 10);
+        return user.save()
+        .then(() => res.status(200).send({ message: 'Password updated successfully' }));
     })
     .catch(error => auth.errorHandler(error, req, res));
 };
+
 
 // Check Email Exists
 module.exports.checkEmailExists = (req, res) => {
