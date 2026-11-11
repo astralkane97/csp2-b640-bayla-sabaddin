@@ -183,7 +183,7 @@ module.exports.searchProductsByPrice = (req, res) => {
     const minPrice = Number(req.body.minPrice); 
     const maxPrice = Number(req.body.maxPrice); 
 
-    if (minPrice === undefined && maxPrice === undefined) {
+     if (isNaN(minPrice) && isNaN(maxPrice)) {
         return res.status(400).send({ message: 'Please provide minPrice or maxPrice in the request body' });
     }
 
