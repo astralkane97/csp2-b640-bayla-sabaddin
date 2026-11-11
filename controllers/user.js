@@ -102,14 +102,17 @@ module.exports.getProfile = (req, res) => {
 
 // Update Password
 module.exports.updatePassword = (req, res) => {
-    if (!req.body.password || req.body.password.length < 8) {
+    const newPassword = req.body.newPassword || req.body.password;
+
+    if (!newPassword || newPassword.length < 8) {
         return res.status(400).send({ message: 'Password must be at least 8 characters long' });
     }
-    return User.findById(req.user.id) // Restored the DB lookup
+
+    return User.findById(req.user.id)
     .then(user => {
         if (!user) return res.status(404).send({ message: 'User not found' });
-        
-        user.password = bcrypt.hashSync(req.body.password, 10);
+
+        user.password = bcrypt.hashSync(newPassword, 10);
         return user.save()
         .then(() => res.status(200).send({ message: 'Password updated successfully' }));
     })
