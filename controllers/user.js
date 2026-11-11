@@ -51,6 +51,10 @@ module.exports.loginUser = (req, res) => {
         return res.status(400).send({ message: 'Invalid email format' });
     }
 
+    if (!req.body.password) {
+        return res.status(400).send({ message: 'Password is required' });
+    }
+
     return User.findOne({ email: req.body.email })
     .then(user => {
         if (!user) {

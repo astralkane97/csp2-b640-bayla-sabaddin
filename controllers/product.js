@@ -180,16 +180,18 @@ module.exports.searchProductsByName = (req, res) => {
 };
 
 module.exports.searchProductsByPrice = (req, res) => {
-    const minPrice = Number(req.body.minPrice); 
-    const maxPrice = Number(req.body.maxPrice); 
+    const minPrice = Number(req.body.minPrice);
+    const maxPrice = Number(req.body.maxPrice);
+    const hasMin = req.body.minPrice !== undefined && !isNaN(minPrice);
+    const hasMax = req.body.maxPrice !== undefined && !isNaN(maxPrice);
 
-     if (isNaN(minPrice) && isNaN(maxPrice)) {
+    if (!hasMin && !hasMax) {
         return res.status(400).send({ message: 'Please provide minPrice or maxPrice in the request body' });
     }
 
     let priceFilter = {};
-    if (minPrice !== undefined) priceFilter.$gte = minPrice; 
-    if (maxPrice !== undefined) priceFilter.$lte = maxPrice; 
+    if (hasMin) priceFilter.$gte = minPrice;
+    if (hasMax) priceFilter.$lte = maxPrice;
     
     return Product.find({ 
         price: priceFilter,

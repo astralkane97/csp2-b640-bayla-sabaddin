@@ -76,6 +76,12 @@ module.exports.verifyAdmin = (req, res, next) => {
 module.exports.errorHandler = (err, req, res, next) => {
     console.error(err);
 
+    if (err.name === 'ValidationError') {
+        return res.status(400).json({
+            error: { message: err.message, errorCode: 'VALIDATION_ERROR', details: null }
+        });
+    }
+
     // Add this check for bad MongoDB IDs
     if (err.name === 'CastError') {
         return res.status(400).json({
