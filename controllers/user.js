@@ -47,9 +47,9 @@ module.exports.registerUser = (req, res) => {
 
 // Login user
 module.exports.updatePassword = (req, res) => {
-    const newPassword = req.body.newPassword  req.body.password;
+    const newPassword = req.body.newPassword;
 
-    if (!newPassword  newPassword.length < 8) {
+    if (!newPassword.length < 8) {
         return res.status(400).send({ message: 'Password must be at least 8 characters long' });
     }
 
