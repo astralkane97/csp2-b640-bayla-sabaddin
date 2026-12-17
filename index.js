@@ -1,66 +1,57 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-
-const userRoutes = require("./routes/user");
-const productRoutes = require("./routes/product");
-const cartRoutes = require("./routes/cart");
-const orderRoutes = require("./routes/order");
-
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
 require('dotenv').config();
+
+
+const userRoutes = require('./routes/user');
+const productRoutes = require('./routes/product');
+const cartRoutes = require('./routes/cart');
+const orderRoutes = require('./routes/order');
 
 const app = express();
 
-/* ============================================
-   Middleware
-   ============================================ */
-app.use(express.json());
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'https://b640-csp3-bayla-sabaddin.vercel.app'
+];
 
 const corsOptions = {
-    origin: [
-        'http://localhost:5173',
-        'http://localhost:8000',
-        process.env.CLIENT_URL
-    ].filter(Boolean),
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
     optionsSuccessStatus: 200
 };
+
 app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions)); 
 
-/* ============================================
-   Database
-   ============================================ */
-mongoose.connect(process.env.MONGODB_STRING);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-mongoose.connection.once('open', () => {
-    console.log('Now connected to MongoDB Atlas');
-});
+app.get('/', (req, res) => res.send({ status: 'API is running' }));
 
-mongoose.connection.on('error', (err) => {
-    console.error('MongoDB connection error:', err.message);
-});
 
-/* ============================================
-   Routes
-   ============================================ */
-app.use("/users", userRoutes);
-app.use("/products", productRoutes);
-app.use("/cart", cartRoutes);
-app.use("/orders", orderRoutes);
+app.use('/users', userRoutes);
+app.use('/products', productRoutes);
+app.use('/cart', cartRoutes);
+app.use('/orders', orderRoutes);
 
-app.get("/", (req, res) => {
-    res.send({ message: "DRIP API is running" });
-});
+mongoose.connect(process.env.MONGODB_STRING)
+    .then(() => console.log('Now connected to MongoDB Atlas.'))
+    .catch(err => console.error('MongoDB connection error:', err.message));
 
-/* ============================================
-   Start server
-   ============================================ */
 const PORT = process.env.PORT || 4000;
 
 if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log(`API is now online on port ${PORT}`);
-    });
+    app.listen(PORT, () => console.log(`API is now online on port ${PORT}`));
 }
 
 module.exports = { app, mongoose };

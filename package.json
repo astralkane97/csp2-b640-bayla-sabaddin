@@ -2,7 +2,7 @@
   "name": "capstone2",
   "version": "1.0.0",
   "description": "Booking System MVP requirements",
-  "main": "lambda.js",
+  "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
