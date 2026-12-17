@@ -2,82 +2,66 @@ const Product = require("../models/Product");
 const auth = require("../auth");
 
 module.exports.addProduct = (req, res) => {
-    // Validation: Ensure price is provided and is not negative
     if (!req.body.price || req.body.price < 0) {
         return res.status(400).send({ message: 'Price must be a positive number' });
     }
 
     let newProduct = new Product({
-        name : req.body.name,
-        description : req.body.description,
-        price : req.body.price
+        name: req.body.name,
+        description: req.body.description,
+        price: req.body.price,
+        image: req.body.image,
+        category: req.body.category,
+        sizes: req.body.sizes
     });
 
-    Product.findOne({name: req.body.name})
+    Product.findOne({ name: req.body.name })
     .then(existingProduct => {
-
-        if(existingProduct) {
-            return res.status(409).send({ message: "Product already exists"});
+        if (existingProduct) {
+            return res.status(409).send({ message: "Product already exists" });
         } else {
-
             return newProduct.save()
             .then(result => {
                 res.status(201).send({
                     success: true,
                     message: "Product added successfully",
                     result: result
-                })
+                });
             })
             .catch(error => {
-                auth.errorHandler(error, req, res); // FIXED
-            })
+                auth.errorHandler(error, req, res);
+            });
         }
     })
     .catch(error => {
-        auth.errorHandler(error, req, res); // FIXED
+        auth.errorHandler(error, req, res);
     });
-}; 
+};
 
 //[SECTION] Retrieve all Products
 module.exports.getAllProducts = (req, res) => {
-
     return Product.find({})
     .then(result => {
-
-        if(result.length > 0) {
-
-            res.status(200).send(result)
-
+        if (result.length > 0) {
+            res.status(200).send(result);
         } else {
-
-            return res.status(404).send({ message: 'No products found'});
+            return res.status(404).send({ message: 'No products found' });
         }
-
     })
-    .catch(error => auth.errorHandler(error, req, res)); // FIXED
-
+    .catch(error => auth.errorHandler(error, req, res));
 };
 
 //[SECTION] Retrieve all active Products
 module.exports.getAllActive = (req, res) => {
-
     Product.find({ isActive: true })
-    
     .then(result => {
-
         if (result.length > 0) {
-
-            res.status(200).send(result)
-
+            res.status(200).send(result);
         } else {
-
             return res.status(404).send({ message: 'No products found' });
-
         }
     })
-  
-    .catch(error => auth.errorHandler(error, req, res)); // FIXED
-
+    .catch(error => auth.errorHandler(error, req, res));
 };
 
 module.exports.getProduct = (req, res) => {
@@ -92,7 +76,6 @@ module.exports.getProduct = (req, res) => {
 };
 
 module.exports.updateProduct = (req, res) => {
-    // Validation: Ensure price is provided and is not negative
     if (req.body.price !== undefined && req.body.price < 0) {
         return res.status(400).send({ message: 'Price must be a positive number' });
     }
@@ -100,7 +83,10 @@ module.exports.updateProduct = (req, res) => {
     const updatedProduct = {
         name: req.body.name,
         description: req.body.description,
-        price: req.body.price
+        price: req.body.price,
+        image: req.body.image,
+        category: req.body.category,
+        sizes: req.body.sizes
     };
 
     return Product.findByIdAndUpdate(
@@ -160,15 +146,15 @@ module.exports.activateProduct = (req, res) => {
 };
 
 module.exports.searchProductsByName = (req, res) => {
-    const searchName = req.body.name; 
-    
+    const searchName = req.body.name;
+
     if (!searchName) {
         return res.status(400).send({ message: 'Please provide a name to search in the request body' });
     }
 
-    return Product.find({ 
-        name: { $regex: searchName, $options: 'i' }, 
-        isActive: true 
+    return Product.find({
+        name: { $regex: searchName, $options: 'i' },
+        isActive: true
     })
     .then(products => {
         if (products.length === 0) {
@@ -192,10 +178,10 @@ module.exports.searchProductsByPrice = (req, res) => {
     let priceFilter = {};
     if (hasMin) priceFilter.$gte = minPrice;
     if (hasMax) priceFilter.$lte = maxPrice;
-    
-    return Product.find({ 
+
+    return Product.find({
         price: priceFilter,
-        isActive: true 
+        isActive: true
     })
     .then(products => {
         if (products.length === 0) {

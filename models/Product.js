@@ -13,6 +13,18 @@ const productSchema = new mongoose.Schema({
         type: Number,
         required: [true, 'Product Price is Required']
     },
+    image: {
+        type: String,
+        default: 'https://via.placeholder.com/600x800?text=No+Image'
+    },
+    category: {
+        type: String,
+        default: 'Uncategorized'
+    },
+    sizes: {
+        type: [String],
+        default: []
+    },
     isActive: {
         type: Boolean,
         default: true

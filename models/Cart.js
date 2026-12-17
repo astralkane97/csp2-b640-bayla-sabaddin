@@ -11,6 +11,10 @@ const cartItemSchema = new mongoose.Schema({
     required: true,
     min: [1, 'Quantity cannot be less than 1.']
   },
+  size: {
+    type: String,
+    default: null
+  },
   subtotal: {
     type: Number,
     required: true,
@@ -31,10 +35,6 @@ const cartSchema = new mongoose.Schema({
     type: Number,
     required: true,
     default: 0
-  },
-  orderedOn: {
-    type: Date,
-    default: Date.now 
   }
 }, 
 { timestamps: true });

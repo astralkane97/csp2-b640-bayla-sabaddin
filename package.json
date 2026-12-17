@@ -2,8 +2,10 @@
   "name": "capstone2",
   "version": "1.0.0",
   "description": "Booking System MVP requirements",
-  "main": "index.js",
+  "main": "lambda.js",
   "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -17,7 +19,11 @@
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
+    "google-auth-library": "^11.4.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

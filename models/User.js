@@ -11,11 +11,12 @@ const userSchema = new mongoose.Schema({
     },
     email: {
         type: String,
-        required: [true, 'Email is Required']
+        required: [true, 'Email is Required'],
+        unique: true
     },
     password: {
         type: String,
-        required: [true, 'Password is Required']
+        required: false
     },
     isAdmin: {
         type: Boolean,
@@ -23,8 +24,12 @@ const userSchema = new mongoose.Schema({
     },
     mobileNo: {
         type: String,
-        required: [true, 'Mobile Number is Required']
+        required: false
+    },
+    googleId: {
+        type: String,
+        default: null
     }
-});
+}, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
