@@ -1,7 +1,6 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
-const auth = require('../auth.js');
-const { errorHandler } = require('../auth');
+const auth = require('../auth');
 
 // Register User
 module.exports.registerUser = (req, res) => {
@@ -45,25 +44,32 @@ module.exports.registerUser = (req, res) => {
     .catch(error => auth.errorHandler(error, req, res));
 };
 
-// Login user
-module.exports.updatePassword = (req, res) => {
-    const newPassword = req.body.newPassword;
-
-    if (!newPassword.length < 8) {
-        return res.status(400).send({ message: 'Password must be at least 8 characters long' });
+// Login User
+module.exports.loginUser = (req, res) => {
+    if (!req.body.email || !req.body.email.includes('@')) {
+        return res.status(400).send({ message: 'Invalid email format' });
     }
 
-    return User.findById(req.user.id)
-    .then(user => {
-        if (!user) return res.status(404).send({ message: 'User not found' });
+    if (!req.body.password) {
+        return res.status(400).send({ message: 'Password is required' });
+    }
 
-        user.password = bcrypt.hashSync(newPassword, 10);
-        return user.save()
-        .then(() => res.status(200).send({ message: 'Password updated successfully' }));
+    return User.findOne({ email: req.body.email })
+    .then(user => {
+        if (!user) {
+            return res.status(404).send({ message: 'No email found' });
+        }
+
+        const isPasswordCorrect = bcrypt.compareSync(req.body.password, user.password);
+
+        if (isPasswordCorrect) {
+            return res.status(200).send({ access: auth.createAccessToken(user) });
+        } else {
+            return res.status(401).send({ message: 'Email and password do not match' });
+        }
     })
     .catch(error => auth.errorHandler(error, req, res));
 };
-
 
 // Check Email Exists
 module.exports.checkEmailExists = (req, res) => {
